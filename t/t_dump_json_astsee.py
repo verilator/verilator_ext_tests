@@ -12,6 +12,9 @@ import vltest_bootstrap
 test.scenarios('vlt')
 test.top_filename = os.environ["VERILATOR_ROOT"] + "/test_regress/t/t_dump.v"
 
+if 'VERILATOR_TEST_NO_ASTSEE' in os.environ:
+    test.skip("Skipping due to VERILATOR_TEST_NO_ASTSEE")
+
 out = test.run_capture("astsee_verilator -h 2>&1", check=False)
 if 'usage:' not in out:
     test.skip("No astsee installed")
