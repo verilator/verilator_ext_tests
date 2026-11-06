@@ -38,7 +38,7 @@ Run an individual test:
    setenv VERILATOR_ROOT location  # if your shell is csh
    t/t_a_hello.py
 
-Automatically run these tests as part of normal Verilator "make test"
+Automatically run these tests as part of normal Verilator "make test":
 
 .. code-block:: bash
 
@@ -49,11 +49,12 @@ Add UVM tests to this suite:
 
 .. code-block:: bash
 
+   # Check out of the UVM tests repository requires Accellera membership. Then:
    ln -sf /path/to/uvm-core uvm-core
    ln -sf /path/to/uvm-tests uvm-tests
    make uvmgen
 
-Cleanup
+Cleanup:
 
 .. code-block:: bash
 

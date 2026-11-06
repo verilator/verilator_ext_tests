@@ -52,9 +52,6 @@
   t tests/70regs/80examples/02integration/20layered_impl
     # wsnyder branch bug7688_uvm_clocked_ifc
 
-  t tests/80examples/10ubus
-    # **FAIL** tests/examples/integrated/ubus/examples/sim.log   UVM_ERROR ubus_example_scoreboard.sv(80) @ 220: uvm_test_top.ubus_example_tb0.scoreboard0 [ubus_example_scoreboard] Read data mismatch.  Expected : 0.  Actual : a
-
 #==== (#7213) Fix code executing after $finish ====
 
   t tests/01report/99compat/7448
