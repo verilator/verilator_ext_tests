@@ -45,6 +45,14 @@ Automatically run these tests as part of normal Verilator "make test":
    export VERILATOR_TESTS_SITE=$VERILATOR_TESTS_SITE:$PWD  # if your shell is bash
    setenv VERILATOR_TESTS_SITE $VERILATOR_TESTS_SITE:$PWD  # if your shell is csh
 
+Add sv-tests to this suite:
+
+.. code-block:: bash
+
+   ln -sf /path/to/sv-tests sv-tests
+   (cd sv-tests ; make generate-tests)
+   make svgen
+
 Add UVM tests to this suite:
 
 .. code-block:: bash

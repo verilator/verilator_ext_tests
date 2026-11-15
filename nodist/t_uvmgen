@@ -127,34 +127,6 @@ class Analysis:
         for dup in dups:
             del self.data[dup]
 
-    def run(self, command):
-        print("- %s" % command)
-        proc = subprocess.Popen(command,
-                                stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE,
-                                shell=True)
-        stdout, stderr = proc.communicate()
-        if proc.returncode != 0:
-            print("-  command failed: %s" % (stderr.strip()))
-
-        tabbed_text = '\n'.join('    ' + line
-                                for line in stderr.decode().splitlines())
-        tabbed_text += '\n'.join('    ' + line
-                                 for line in stdout.decode().splitlines())
-        print(tabbed_text)
-
-    def run_capture(self, command, check=True):
-        """Run a command and return results"""
-        proc = subprocess.run([command],
-                              capture_output=True,
-                              text=True,
-                              shell=True,
-                              check=False)
-        if check and proc.returncode:
-            sys.exit("%Error: command failed '" + command + "':\n" +
-                     proc.stderr + proc.stdout)
-        return str(proc.stdout)
-
     def check_links(self):
         path = "uvm-core"
         if not os.path.exists(path) or not os.readlink(path):
@@ -262,17 +234,13 @@ class Analysis:
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
         allow_abbrev=False,
-        prog="t_uvmgen",
         description="Generate t/t_uvmgen_..... tests from uvm_failures.dat",
         epilog=
         """ Copyright 2026-2026 by Wilson Snyder.  This package is free software;
 you can redistribute it and/or modify it under the terms of either the GNU
 Lesser General Public License Version 3 or the Perl Artistic License
-Version 2.0.  """)
-    parser.add_argument('--debug',
-                        action='store_const',
-                        const=9,
-                        help='enable debug')
+Version 2.0.""")
+    parser.add_argument('--debug', action='store_true', help='enable debug')
     Args = parser.parse_args()
 
     o = Analysis()

@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- Python -*- See copyright, etc below
+######################################################################
+
+import argparse
+import math
+import os
+import re
+import subprocess
+import sys
+from pprint import pprint, pformat
+
+#######################################################################
+
+Tests_Verilator_Flags = {}
+Tests_Run_Flags = {}
+
+
+class Analysis:
+    Debug = 0
+
+    def __init__(self):
+        self.data = {}
+
+    def _new_test(self, testname):
+        if testname not in self.data:
+            self.data[testname] = {
+                'testname': testname,
+                'dir_exists': False,
+                'known_unstable': False,
+                'known_failure': False,
+                'skip': False,
+            }
+
+    def read_dirs_recurse(self, silent_prefix, path):
+        if os.path.isdir(path):
+            for basefile in os.listdir(path):
+                filename = os.path.join(path, basefile)
+                if basefile == "." or basefile == ".." or os.path.islink(
+                        filename):
+                    continue
+                # print("D " + filename)
+                if os.path.isdir(filename):
+                    self.read_dirs_recurse(silent_prefix, filename)
+                    continue
+
+                if re.search(r'\.sv$', filename):
+                    runner_path = filename.removeprefix(silent_prefix)
+                    self.read_test(filename, runner_path)
+
+    def read_test(self, filename, runner_path):
+        # print("read_test " + filename)
+        with open(filename) as fh:
+            for line in fh:
+                m = re.match(r'^:name: (\S+)', line)
+                if m:
+                    testname = m.group(1)
+                    self._new_test(testname)
+                    self.data[testname]['dir_exists'] = True
+                    self.data[testname]['runner_path'] = runner_path
+
+    def read_golden(self, filename):
+        lineno = 0
+        with open(filename) as fh:
+            for line in fh:
+                lineno += 1
+                line = re.sub(r'#.*', '', line)
+                line = line.rstrip()
+                if re.match(r'^\s*$', line):
+                    continue
+                m = re.match(r'\s*(~?)\s*?t (\S+)\s*(.*)', line)
+                if m:
+                    known_unstable = m.group(1)
+                    testname = m.group(2)
+                    reason = m.group(3)
+                    self._new_test(testname)
+                    t = self.data[testname]
+                    if t['known_failure']:
+                        print("%s:%d: %%Warning: Duplicate lines for t %s" %
+                              (filename, lineno, testname))
+                    if known_unstable != "":
+                        t['known_unstable'] = True
+                    else:
+                        t['known_failure'] = True
+                else:
+                    print("%s:%d: %%Warning: Strange line: %s" %
+                          (filename, lineno, line))
+
+    def analyze(self):
+        ntests = 0.001  # Cheap divide-by-0 prevention
+        nskip = 0
+        npass = 0
+        print()
+        print("===================================")
+        # pprint(self.data)
+        for t in sorted(self.data.values(), key=lambda x: x['testname']):
+            if not t['dir_exists']:
+                sys.stdout.write("%%Error: no test directory: %s\n" %
+                                 (t['testname']))
+                continue
+
+            ntests += 1
+            if t['skip']:
+                nskip += 1
+                continue
+            if not t['known_failure']:
+                npass += 1
+
+        print(
+            "== SUMMARY Tests=%0.0f  Fail=%d  Skip=%d  Pass/Skip=%d (%4.1f%%)"
+            % (ntests, (ntests - npass - nskip), nskip, (npass + nskip),
+               ((npass + nskip) * 100.0 / ntests)))
+        print()
+
+    def check_links(self):
+        path = "sv-tests"
+        if not os.path.exists(path) or not os.readlink(path):
+            sys.exit(
+                "%Error: Create a '" + path +
+                "' symlink to the 'git@github.com:chipsalliance/sv-tests.git' checkout"
+            )
+
+    def remove_old_gen_tests(self):
+        path = "t"
+        for basefile in os.listdir(path):
+            if not re.match(r'^t_svgen_', basefile):
+                continue
+            filename = os.path.join(path, basefile)
+            os.unlink(filename)
+
+    def gen_tests(self):
+        path = "t"
+        # Also round-robining puts similar tests further apart, which helps
+        # parallelism ccache hits (as similar one was built long ago, versus building now)
+        priority_group = 0
+
+        for t in sorted(self.data.values(), key=lambda x: x['testname']):
+            if t['skip']:
+                continue
+            if not t['dir_exists']:
+                continue
+            unsup = t['known_failure']
+            testbase = t['testname']
+            testbase = re.sub(r'tests/', '', testbase)
+            testbase = re.sub(r'[^a-zA-Z0-9]', '_', testbase)
+            testbase = testbase + ("__unsup" if unsup else "")
+            t['pyname'] = "t_svgen_" + testbase + ".py"
+            filename = os.path.join(path, t['pyname'])
+
+            with open(filename, "w") as fh:
+                self._gen_tests_write(t, fh, unsup, priority_group + 1)
+                priority_group = (priority_group + 1) % 5
+
+            os.chmod(filename, 0o777)
+
+    def _gen_tests_write(self, t, fh, unsup, priority):
+        fh.write("#!/usr/bin/env python3\n")
+        fh.write(
+            "# DESCR" +
+            "IPTION: Verilator: Verilog Test driver generated by t_svgen\n")
+        fh.write("\n")
+        fh.write("import vltest_bootstrap\n")
+        fh.write("\n")
+        fh.write("test.priority(%d)\n" % priority)
+        fh.write("test.scenarios('vlt')\n")
+        # TODO  fh.write("test.clean_command =
+        fh.write("\n")
+        fh.write("svtests = os.path.realpath(os.readlink('sv-tests'))\n")
+        fh.write(
+            "abs_log_filename = os.path.realpath(test.compile_log_filename)\n")
+        fh.write("\n")
+        fh.write(
+            "test.setenv('PATH', " +
+            "os.environ['VERILATOR_ROOT'] + '/bin:' + os.environ['PATH'])\n")
+        fh.write("test.setenv('CONF_DIR', svtests + '/conf')\n")
+        fh.write("test.setenv('OUT_DIR', svtests + '/out')\n")
+        fh.write("test.setenv('RUNNERS_DIR', svtests + '/tools/runners')\n")
+        fh.write("test.setenv('TESTS_DIR', svtests + '/tests')\n")
+        fh.write("test.setenv('THIRD_PARTY_DIR', svtests + '/third_party')\n")
+
+        fl = ''
+        if t['testname'] in Tests_Verilator_Flags:
+            fl += ' ' + Tests_Verilator_Flags[t['testname']]
+        fh.write("test.setenv('VERILATOR', " +
+                 "os.environ['VERILATOR_ROOT'] + '/bin/verilator')\n")
+        fh.write(
+            "test.setenv('VERILATOR_TEST_FLAGS', " +
+            "'-CFLAGS -O0 --quiet-build --debug-runtime-timeout 30 --dump-inputs " + fl +
+            " ' + test.build_jobs_groups + ' ' + ' '.join(test.driver_verilator_flags))\n")
+        fh.write("test.setenv('OBJCACHE', 'nice ccache')\n")
+        # run_tests does an abspath on the -u argument
+        fh.write("test.run(cmd=['ulimit -m 16000000',\n")
+        fh.write("              ' && ulimit -d 16000000',\n")
+        fh.write("              ' && ulimit -v 16000000',\n")
+        fh.write("              ' && cd sv-tests',\n")
+        fl = ''
+        if t['testname'] in Tests_Run_Flags:
+            fl += ' ' + Tests_Run_Flags[t['testname']]
+        fh.write(
+            "              ' && ./tools/runner --runner Verilator --test " +
+            t['runner_path'] + " -o ' + abs_log_filename + ' " + fl +
+            " ; cat ' + abs_log_filename,\n")
+        fh.write("         ],\n")
+        fh.write("         logfile=test.run_log_filename,\n")
+        fh.write("         fails='ignore',\n")
+        fh.write("         )\n")
+        fh.write("\n")
+
+        if unsup:
+            fh.write("test.file_grep(test.run_log_filename, r'WARNING +\\| FAIL:') \n")
+        else:
+            fh.write("test.file_grep(test.run_log_filename, r'INFO +\\| PASS:') \n")
+
+        fh.write("test.passes()\n")
+
+
+#######################################################################
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Generate t/t_svtests_..... tests from sv_failures.dat",
+        epilog=
+        """ Copyright 2026-2026 by Wilson Snyder.  This package is free software;
+you can redistribute it and/or modify it under the terms of either the GNU
+Lesser General Public License Version 3 or the Perl Artistic License
+Version 2.0.""")
+    parser.add_argument('--debug', action='store_true', help='enable debug')
+    Args = parser.parse_args()
+
+    o = Analysis()
+    o.Debug = Args.debug
+    o.check_links()
+    o.read_dirs_recurse("sv-tests/tests/", "sv-tests/tests")
+    o.read_golden("sv_failures.dat")
+    o.read_golden("sv_ignore.dat")
+    o.analyze()
+    o.remove_old_gen_tests()
+    o.gen_tests()
+
+######################################################################
+# Local Variables:
+# compile-command: "cd .. ; nodist/t_svgen"
+# End:

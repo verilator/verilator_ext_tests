@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# DESCRIPTION: Verilator: List of UVM known-failing tests for nodist/uvmgen
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of either the GNU Lesser General Public License Version 3
+# or the Perl Artistic License Version 2.0.
+# SPDX-FileCopyrightText: 2026 Wilson Snyder
+# SPDX-License-Identifier: LGPL-3.0-only OR Artistic-2.0
+#
+######################################################################
+# Format of this file:
+#
+# t {test_name}  -- suppress the test by the given name
+#     (This is the syntax so that given an appropriate alias for `t`,
+#      the test may be run via cut-and-paste to the command line)
+#
+# Anything after # is a comment
+#
+######################################################################
+
+######################################################################
+# FOREVER IGNORE
+
+#==== IGNORE alias (hdl)
+  t hdlconvertor_std2017_p252  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p252.sv:2:1: Unsupported: alias statements 
+
+#==== IGNORE Complex ports #(2844) (iverilog)
+  t hdlconvertor_std2017_p703  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p703.sv:2:8: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
+  t hdlconvertor_std2017_p705  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p705.sv:23:38: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
+  t regress-vlg_br_gh1178b_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh1178b.v:1:45: Duplicate declaration of port: 'w':     1 | module net_connect #(parameter WIDTH=1) (w, w);
+  t regress-vlg_contrib82_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/contrib8.2.v:45:10: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
+  t regress-vlg_inout_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/inout.v:21:13: Duplicate declaration of port: 'a'
+  t regress-vlg_pr3197917_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3197917.v:16:26: Duplicate declaration of port: 'arg' 
+  t regress-vlg_pr377_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr377.v:1:15: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
+
+#=== IGNORE $q_ (iverilog)
+  t regress-vlg_queue_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/queue.v:8:5: Unsupported or unknown PLI call: '$q_initialize'
+  t regress-vlg_queue_stat_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/queue_stat.v:31:5: Unsupported or unknown PLI call: '$q_initialize'
+    # sv-tests/third_party/tools/icarus/vpi/sys_queue.c    no real world examples found
+
+#=== IGNORE module in module (iverilog)
+  t hdlconvertor_std2017_p454  # sequence,sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p454.sv:46:16: Unsupported: program decls within module decls
+  t hdlconvertor_std2017_p719  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p719.sv:19:1: Unsupported: module decls within module decls 
+  t regress-sv_sv_timeunit_prec3b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_timeunit_prec3b.v:14:3: Unsupported: module decls within module decls 
+  t regress-sv_sv_timeunit_prec4b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_timeunit_prec4b.v:13:3: Unsupported: module decls within module decls
+  t regress-sv_program3_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/program3.v:10:13: Unsupported: program decls within module decls 
+
+#=== IGNORE attributes (iverilog)  attic/attr_bad
+  t regress-vlg_check_constant_4_iv  # designed to fail but didn't - attributes (* ... *)  sv-tests/third_party/tools/icarus/ivtest/ivltests/check_constant_4.v
+    # 3 of 4 simulators do report this as an error; could do just pedantic; ugly as goes many places in parser, would need to add and test all them
+
+#=== IGNORE defparam with dot (iverilog) (#7262) sv/defparam_arrayed
+  t regress-vlg_defparam2_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/defparam2.v:17:22: Unsupported: defparam with arrayed instance
+  t regress-vlg_defparam3_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/defparam3.v:17:24: Unsupported: defparam with arrayed instance
+  t regress-vlg_defparam4_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/defparam4.v:19:26: Unsupported: defparam with arrayed instance
+  t regress-vlg_pr3557493_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3557493.v:15:19: Unsupported: defparam with arrayed instance
+
+#=== IGNORE always @* not only sensitive to read variable (iverilog)  sv/pr2470181a_value
+  t regress-vlg_pr2470181a_iv  # Other sims pass, FAILED initial set to 1'b1, got 0
+  t regress-vlg_nested_impl_event1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/nested_impl_event1.v:9:11: Unsupported: no sense equation: @* a = c;  // @(c)
+  t regress-vlg_nested_impl_event2_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/nested_impl_event2.v:9:5: Unsupported: no sense equation: @* a = c;  // @(c)
+
+#=== IGNORE $coverage control (sv-test-suite) (t_cover_sys_unsup.v)
+  t coverage_routines  # %Error-UNSUPPORTED: sv-tests/tests/chapter-20/20.14--coverage.sv:28:13: Unsupported: IEEE 1800-2005 reserved word not implemented: '$coverage_control'
+  t hdlconvertor_std2017_p612  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p612.sv:49:3: Unsupported: assert control assertion_type
+
+#=== IGNORE warn on sensitive enum compatibility (iverilog)
+  t regress-sv_enum_compatibility_fail1_iv  # Others mixed results;  sv-tests/third_party/tools/icarus/ivtest/ivltests/enum_compatibility_fail1.v Check that enums declared within a module are not compatible between different instances of a module
+    # after add the warning, in sv generator scripts add a -Werror flag to make warning into a error
+
+#=== IGNORE interconnect (sv-test-suite)
+  t interconnect  # %Error-UNSUPPORTED: sv-tests/tests/chapter-6/6.6.8--interconnect.sv:16:2: Unsupported: interconnect
+  t hdlconvertor_std2017_p718  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p718.sv:2:1: Unsupported: interconnect
+
+#=== IGNORE tagged (sv-test-suite) - VCS needs limited customer lca flag then crashes, Questa works, other two give unsupported
+  t basic-tagged-packed-union   # svtest chapter-7/unions/tagged/packed.sv
+  t basic-tagged-union   # svtest chapter-7/unions/tagged/basic.sv
+  t case_pattern  # PASS svtest chapter-12/12.6.1--case_pattern.sv
+  t casex_pattern  # svtest chapter-12/12.6.1--casex_pattern.sv
+  t casez_pattern  # svtest chapter-12/12.6.1--casez_pattern.sv
+  t conditional_pattern  # %Error-UNSUPPORTED: sv-tests/tests/chapter-12/12.6.3--conditional_pattern.sv:17:16: Unsupported: SystemVerilog 2005 reserved word not implemented: 'tagged'   # svtest chapter-12/12.6.3--conditional_pattern.sv
+  t if_pattern  # %Error-UNSUPPORTED: sv-tests/tests/chapter-12/12.6.2--if_pattern.sv:17:16: Unsupported: SystemVerilog 2005 reserved word not implemented: 'tagged'   # svtest chapter-12/12.6.2--if_pattern.sv
+  t tagged_union  # PASS svtest chapter-11/11.9--tagged_union.sv
+  t tagged_union_member_access  # PASS svtest chapter-11/11.9--tagged_union_member_access.sv
+  t tagged_union_member_access_sim  # PASS svtest chapter-11/11.9--tagged_union_member_access-sim.sv
+
+#=== IGNORE ugly test - Decl shadows parameter (iverilog) -- does pass in VCS
+  t regress-vlg_br961_iv  # %Error: Internal Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/br961.v:7:15: input [w-1:0] w; ../V3Width.cpp:2073: circular, but without value
+
+#=== IGNORE specparam should fail (iverilog)
+  t regress-vlg_par_mismatch_iv  # runtime failed,specify should fail,It is an error to use a parallel connection here since the input
+
+#=== IGNORE fork extern forkjoin (hdl) allows calling interface instance function 25.7.4, nasty stuff
+  t hdlconvertor_std2017_p765  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p765.sv:8:1: Unsupported: extern forkjoin
+
+######################################################################
+# Local Variables:
+# compile-command: "make svgen"
+# End:

@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+# DESCRIPTION: Verilator: List of UVM known-failing tests for nodist/uvmgen
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of either the GNU Lesser General Public License Version 3
+# or the Perl Artistic License Version 2.0.
+# SPDX-FileCopyrightText: 2026 Wilson Snyder
+# SPDX-License-Identifier: LGPL-3.0-only OR Artistic-2.0
+#
+######################################################################
+# Format of this file:
+#
+# t {test_name}  -- suppress the test by the given name
+#     (This is the syntax so that given an appropriate alias for `t`,
+#      the test may be run via cut-and-paste to the command line)
+#
+# Anything after # is a comment
+#
+######################################################################
+
+######################################################################
+# SUBMITTED UPSTREAM
+
+#== FIXED https://github.com/chipsalliance/sv-tests/pull/9409
+  t hdlconvertor_std2017_p774  # %Error-ENUMVALUE: third_party/tests/hdlconvertor/tests/sv_test/std2017/p774.sv:18:16: Implicit conversion to enum
+  t hdlconvertor_std2017_p347  # No other simulators take this, many misc errors
+
+#== FIXED
+  t regress-sv_param_string_compare_err_iv
+  t regress-sv_string_compare_err_iv
+
+######################################################################
+# THINGS TO FIX
+
+#== assert constant value (sv-test-suite)
+  t sva_counter  # others-pass,%Error: sv-tests/third_party/tests/hdlconvertor/tests/yosys/tests/sva/counter.sv:25:10: Expecting expression to be constant, but variable isn't const: 'n'
+    # svtest chapter-16/16.17--expect-uvm.sv
+  # b !== x ##1 $changed(b)
+#== expect (sv-test-suite)  blocking statement like wait()
+  t expect_test  # others-pass,%Error-UNSUPPORTED: sv-tests/tests/chapter-16/16.17--expect.sv:23:5: Unsupported: expect
+  t expect_test_uvm  # uvm,%Error-UNSUPPORTED: %Error-UNSUPPORTED: sv-tests/tests/chapter-16/16.17--expect-uvm.sv:112:9: Unsupported: expect
+
+#== checker (hdl) attic/inferred_clocking
+  t hdlconvertor_std2017_p488  # others_unsupported_or_error,@event control
+  t hdlconvertor_std2017_p489  # others_assert_fail,@event control
+  t hdlconvertor_std2017_p490  # others_unsupported_or_error,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p490.sv:3:39: Unsupported: checker port variable default value (then will get throughout unsupported)
+  t hdlconvertor_std2017_p469  # port complex,passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p469.sv:11:38: Unsupported: IEEE 1800-2005 reserved word not implemented: '$inferred_clock'; other event issues if fix this
+
+#== clocking assert/Procedural concurent assertion (#6944) (hdl)
+  t sva_nested_clk_else  # passes-others,%Error: sv-tests/third_party/tests/hdlconvertor/tests/yosys/tests/sva/nested_clk_else.sv:4:14: Unsupported: Procedural concurent assertion with clocking event inside always (IEEE 1800-2917 16.14.6)
+  t hdlconvertor_std2017_p482  # passes-others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p482.sv:5:14: Unsupported: assertion items in clocking blocks 
+  t hdlconvertor_std2017_p759  # passes-others-warns,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p759.sv:8:10: Unsupported: assertion items in clocking blocks
+
+#== clocking $global_clock parsing (hdl)
+  t hdlconvertor_std2017_p348  # event control,%Error: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p348.sv:6:7: syntax error, unexpected $global_clock, expecting edge or negedge or posedge 
+    # Ugly to fix as not sure where goes in verilog.y and `parenE` causes conflicts (perhaps special case in lexer). Also need resolution into parent modules to find global clock
+    # No other sims parse this, might be illegal; Has multiple 'module top' which is questionable though legal
+    # Example seems out of IEEE 14.14, but others syntax error: token is '@': @($global_clock) a[*1:$] ##1 b);
+
+#== event control repeat (sv-test-suite)
+  t event_nonblocking_assignment_repeat  # event control,%Error-UNSUPPORTED: sv-tests/tests/chapter-9/9.4.5--event_nonblocking_assignment_repeat.sv:21:7: Unsupported: repeat event control
+    # Easy to parse, but need to also support the later @ posedge event syntax
+    # The repeat construct evaluates its (non-constant) expression once before scheduling the assignment-changing any part of the
+    # expression once scheduled has no effect. If the repeat count expression is less than or equal to zero, unknown, or
+    # high impedance at the time of evaluation, the assignment occurs as if there is no repeat construct.
+  t event_nonblocking_assignment_repeat_int  # event control,%Error-UNSUPPORTED: sv-tests/tests/chapter-9/9.4.5--event_nonblocking_assignment_repeat_int.sv:23:7: Unsupported: repeat event control
+  t event_nonblocking_assignment_repeat_int_neg  # event control,%Error-UNSUPPORTED: sv-tests/tests/chapter-9/9.4.5--event_nonblocking_assignment_repeat_int_neg.sv:23:7: Unsupported: repeat event control
+  t event_nonblocking_assignment_repeat_neg  # event control,%Error-UNSUPPORTED: sv-tests/tests/chapter-9/9.4.5--event_nonblocking_assignment_repeat_neg.sv:21:7: Unsupported: repeat event control
+  t regress-vlg_nb_ec_multi_ev_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/nb_ec_multi_ev.v:39:10: Unsupported: repeat event control
+  t regress-vlg_always311K_iv  # event control,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/always3.1.1K.v:46:17: Unsupported: repeat event control
+
+#== fourstate (sv-test-suite)
+  t equality_op  # fourstate
+  t equality_operator_sim_0  # fourstate
+  t equality_operator_sim_2  # fourstate
+  t equality_operator_sim_24  # fourstate
+  t equality_operator_sim_25  # fourstate
+  t equality_operator_sim_6  # fourstate
+  t equality_operator_sim_8  # fourstate
+  t regress-sv_wild_cmp_net_iv  # fourstate,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/wild_cmp_net.v:6:20: Unsupported: RHS of ==? or !=? must be constant to be synthesizable 
+  t regress-sv_wild_cmp_var_iv  # fourstate,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/wild_cmp_var.v:10:14: Unsupported: RHS of ==? or !=? must be constant to be synthesizable
+  t regress-vlg_def_nettype_iv  # nettype,complains about nettype but needs full fourstate to pass
+  t wildcard_const_operator_sim_2  # fourstate
+  t wildcard_const_operator_sim_3  # fourstate
+  t wildcard_const_operator_sim_7  # fourstate
+  t wildcard_operator_sim_0  # fourstate
+  t wildcard_operator_sim_1  # fourstate
+  t wildcard_operator_sim_2  # fourstate
+  t wildcard_operator_sim_3  # fourstate
+  t wildcard_operator_sim_4  # fourstate
+  t wildcard_operator_sim_5  # fourstate
+  t wildcard_operator_sim_6  # fourstate
+  t wildcard_operator_sim_7  # fourstate
+  t hdlconvertor_std2017_p94  # fourstate,:assert: ('x' == '1')
+  t regress-sv_sv_foreach1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_foreach1.v:44:10: Unsupported LHS tristate construct: ARRAYSEL 
+  t regress-sv_sv_port_default3_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default3.v:29:14: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default4_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default4.v:31:12: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default5_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default5.v:31:14: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default6_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default6.v:33:12: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default7_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default7.v:37:12: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default8_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default8.v:37:12: Unsupported tristate construct: ARG 
+  t regress-sv_sv_port_default9_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_port_default9.v:35:14: Unsupported tristate construct: ARG 
+  t regress-vlg_br_gh316c_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh316c.v:36:9: Unsupported tristate construct (not in propagation graph): VARREF 'I1'
+  t regress-vlg_force1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/force1.v:39:7: Unsupported tristate construct: ASSIGNFORCE
+  t regress-vlg_force2_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/force2.v:37:7: Unsupported tristate construct: ASSIGNFORCE
+  t regress-vlg_fscanf_u_warn_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/fscanf_u_warn.v:68:30:
+  t regress-vlg_fscanf_z_warn_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/fscanf_z_warn.v:68:30:
+  t regress-vlg_hierspace_iv  # 30,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/hierspace.v:32:10: Unsupported tristate construct: hierarchical driver of non-interface tri signal: 'x'
+  t regress-vlg_pr1598445_iv  # force,%Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr1598445.v:25:13: Unsupported tristate construct (not in propagation graph): VARREF 'sig' 
+  t regress-vlg_pr1695322_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr1695322.v:13:12: Unsupported tristate construct: ARRAYSEL in function getEnExprBasedOnOriginalp 
+  t regress-vlg_pr2166311_iv  # fourstate,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2166311.v:71:17: Unsupported tristate construct: ARRAYSEL in function getEnExprBasedOnOriginalp
+  t regress-vlg_pr2172606b_iv  # fourstate,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2172606b.v:56:18: Unsupported tristate construct: ARG
+  t regress-vlg_pr2202846a_iv  # fourstate,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2202846a.v:15:35: Unsupported: 4-state numbers in this context
+  t regress-vlg_pr2470181b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2470181b.v:34:15: Unsupported tristate construct: ARG
+  t regress-vlg_pr3368642_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3368642.v:16:3: Unsupported tristate construct: ASSIGNFORCE
+  t regress-vlg_pr529_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr529.v:29:6: Unsupported: tristate in top-level IO: 'subbit' 
+  t regress-vlg_rise_fall_decay1_iv  #  %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/rise_fall_decay1.v:52:40: Unsupported tristate construct: ARG
+  t regress-vlg_rise_fall_decay2_iv  #  %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/rise_fall_decay1.v:52:40: Unsupported tristate construct: ARG
+  t regress-vlg_scanf4_iv  # scanconst,%Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/scanf4.v:1306:25: 
+  t regress-vlg_uncon_drive_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/uncon_drive.v:4:9: Unsupported: tristate in top-level IO: 'in'
+  t regress-vlg_undefined_shift_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/undefined_shift.v:15:25: Unsupported tristate construct: SHIFTRS 
+#== fourstate. input/port misconnects (iverilog)
+  t regress-vlg_br_gh127b_iv  # other sims pass,fourstate-once-fix-unsupported,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh127b.v:23:16: Unsupported: Inout port connection 'in' to inout signal requires 2 bits, but connection's VARREF 'i3' generates 3 bits.
+  t regress-vlg_br_gh127e_iv  # other sims pass,fourstate-once-fix-unsupported,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh127e.v:21:12: Unsupported: Inout port connection 'out' to inout signal requires 2 bits, but connection's VARREF 'o1' generates 1 bits.
+  t regress-vlg_br_gh127c_iv  # other sims pass,fourstate-once-fix-assignin,%Error-ASSIGNIN: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh127c.v:3:8: Assigning to input/const variable: 'out'
+  t regress-vlg_br_gh127f_iv  # other sims pass,fourstate-once-fix-assignin,%Error-ASSIGNIN: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh127f.v:3:8: Assigning to input/const variable: 'out'
+    # If suppress ASSIGNIN e.g. in the simulator-specific file, still get UNSUPPORTED on tristate construct
+
+#== Dotted reference into a function/task's static variables (iverilog)
+  t regress-vlg_pr1988310_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr1988310.v:33:13: Found definition of 'gen.foo_task' as a TASK but expected a scope/variable
+
+#== interface generic/export (hdl) (#6272) 
+  t hdlconvertor_std2017_p758  # passes-others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p758.sv:5:19: Unsupported: Modport dotted port name 
+  t hdlconvertor_std2017_p766  # one-pass-others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p766.sv:11:1: Unsupported: Modport import with prototype 
+
+#== nettypes 6.6.7 (sv-test-suite) - move V3Tristate to post-scope before implementing
+  t hdlconvertor_std2012_p58  # passes_others,%Error-UNSUPPORTED: third_party/tests/hdlconvertor/tests/sv_test/std2012/p58.sv:18:1: Unsupported: nettype with
+  t net_trireg  # %Error-UNSUPPORTED: tests/generated/nets/6.6.4--net_trireg.sv:7:1: Unsupported: trireg
+  t nettype  # %Error-UNSUPPORTED: sv-tests/tests/chapter-6/6.6.7--nettype.sv:16:2: Unsupported: nettype
+  t nettype_resolution_fn  # %Error-UNSUPPORTED: sv-tests/tests/chapter-6/6.6.7--nettype_resolution_fn.sv:23:2: Unsupported: nettype with
+
+#== dynamic array stream expression (sv-test-suite)  sv/unpack_stream_pad-sim  (AI makes huge change)
+  t dynamic_array_unpack_stream_sim  # error: no match for ‘operator|’ (operand types are ‘unsigned int’ and ‘VlQueue<unsigned char>’)
+    # svtest chapter-11/11.4.14.4--dynamic_array_stream-sim.sv -v
+  t dynamic_array_unpack_stream_with  # %Error-UNSUPPORTED: sv-tests/tests/chapter-11/11.4.14.4--dynamic_array_stream_with.sv:37:33: Unsupported: with[] stream expression
+    # svtest chapter-11/11.4.14.4--dynamic_array_stream_with.sv -v
+    # IEEE: The unpack operation allows a with expression to explicitly specify the extent of a variable-size field within the unpack operation.
+
+#== sequence (#4425) (sv-test-suite)
+    # '@' syntax error probably due to sexpr's 'UNSUP clocking_event'  (posted github example how to fix)
+  t sva_sva_value_change_sim  # @event control,sv-tests/third_party/tools/yosys/tests/sva/sva_value_change_changed.sv:15:15: Unexpected 'not' in sequence expression context
+  t sequence_and_op_test_uvm  # sequence+uvm:
+  t sequence_intersect_op_test_uvm  # https://chipsalliance.github.io/sv-tests-results/?v=verilator+uvm-assertions+sequence_intersect_op_test_uvm, # %Error: tests/chapter-16/16.7--sequence-intersect-uvm.sv:123:4: Duplicate declaration of CELLINLINE 'unnamedblk1': 'unnamedblk1'
+  t sequence_local_var_test  # sequence,%Error: sv-tests/tests/chapter-16/16.10--sequence-local-var.sv:65:9: syntax error, unexpected '@', expecting IDENTIFIER-for-type
+  t sequence_local_var_test_uvm  # sequence+uvm
+  t sequence_multiclock_test_uvm  # sequence+uvm
+  t sequence_nonconsecutive_repetition_test  # sequence,passes-others
+  t sequence_range_and_op_test_uvm  # sequence+uvm,passes-others
+  t sequence_subroutine_test_uvm  # sequence+uvm
+  t sequence_test_uvm  # %Error: tests/chapter-16/16.7--sequence-intersect-uvm.sv:123:4: Duplicate declaration of CELLINLINE 'unnamedblk1': 'unnamedblk1'
+  t sequence_throughout_op_test_uvm  # sequence+uvm,passes-others
+
+#== primitive strengths on [SEL] pins (iverilog) passes verilator if remove strengths   sv/pin_strength
+  t regress-vlg_br918a_iv  # TODO?,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br918a.v:10:31: Unsupported: Assignments with signal strength with LHS of type: SEL 
+  t regress-vlg_br918b_iv  # TODO?,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br918b.v:5:31: Unsupported: Assignments with signal strength with LHS of type: SEL 
+  t regress-vlg_br918d_iv  # TODO?,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br918d.v:8:34: Unsupported: Assignments with signal strength with LHS of type: SEL
+  t regress-vlg_br_gh99t_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh99t.v:6:36: Unsupported: Assignments with signal strength with LHS of type: SEL 
+  t regress-vlg_pr3452808_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3452808.v:34:29: Unsupported: Unable to resolve unequal strength specifier
+  t regress-vlg_pr3465541_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3465541.v:42:29: Unsupported: Unable to resolve unequal strength specifier
+#== primitive highz strength (sv-test-suite)
+  t cont_assignment_strength_highz1_pull0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_highz1_pull0.sv:7:7: Unsupported: highz strength
+  t cont_assignment_strength_highz1_strong0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_highz1_strong0.sv:7:7: Unsupported: highz strength
+  t cont_assignment_strength_highz1_supply0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_highz1_supply0.sv:7:7: Unsupported: highz strength
+  t cont_assignment_strength_highz1_weak0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_highz1_weak0.sv:7:7: Unsupported: highz strength
+  t cont_assignment_strength_pull1_highz0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_pull1_highz0.sv:7:14: Unsupported: highz strength
+  t cont_assignment_strength_strong1_highz0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_strong1_highz0.sv:7:16: Unsupported: highz strength
+  t cont_assignment_strength_supply1_highz0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_supply1_highz0.sv:7:16: Unsupported: highz strength
+  t cont_assignment_strength_weak1_highz0  # %Error-UNSUPPORTED: sv-tests/tests/generated/assignment-strengths/10.3.4--assignment_weak1_highz0.sv:7:14: Unsupported: highz strength
+  t regress-vlg_drive_strength1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/drive_strength1.v:33:9: Unsupported: highz strength
+  t regress-vlg_drive_strength_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/drive_strength.v:74:11: Unsupported: highz strength
+  t regress-vlg_pr1703346_iv  # nettype,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr1703346.v:5:16: Unsupported: highz strength 
+  t regress-vlg_test_bufif0_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/test_bufif0.v:29:18: Unsupported: highz strength
+  t regress-vlg_test_bufif1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/test_bufif1.v:29:18: Unsupported: highz strength
+  t regress-vlg_test_notif0_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/test_notif0.v:29:18: Unsupported: highz strength
+  t regress-vlg_test_notif1_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/test_notif1.v:30:18: Unsupported: highz strength
+  t regress-vlg_vvp_scalar_value_iv  # nettype,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/vvp_scalar_value.v:10:10: Unsupported: highz strength 
+
+#== primitive tran/cmos (iverilog)
+  t hdlconvertor_std2017_p827  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p827.sv:4:1: Unsupported: trireg
+  t regress-sv_br_gh1223c_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh1223c.v:8:8: Unsupported: Verilog 1995 gate primitive: pmos
+  t regress-vlg_br_gh99k_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh99k.v:8:6: Unsupported: Verilog 1995 gate primitive: cmos
+  t regress-vlg_br_gh99u_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh99u.v:8:6: Unsupported: Verilog 1995 gate primitive: cmos
+  t regress-vlg_cmos_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/cmos.v:39:8: Unsupported: Verilog 1995 gate primitive: cmos
+  t regress-vlg_pr2579479_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2579479.v:9:12: Unsupported: Verilog 1995 gate primitive: tranif1 
+  t regress-vlg_pr2832234_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2832234.v:23:11: Unsupported: Verilog 1995 gate primitive: tranif0
+  t regress-vlg_pr2937417_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2937417.v:11:8: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr2937417b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2937417b.v:11:8: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr2937417c_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2937417c.v:11:8: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr2941939_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2941939.v:11:16: Unsupported: Verilog 1995 gate primitive: tranif1 
+  t regress-vlg_pr3296466a_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3296466a.v:9:5: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr3296466b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3296466b.v:3:5: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr3296466c_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3296466c.v:12:6: Unsupported: Verilog 1995 gate primitive: tran
+  t regress-vlg_pr3296466d_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3296466d.v:11:6: Unsupported: Verilog 1995 gate primitive: tran 
+  t regress-vlg_pr3499807_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr3499807.v:7:16: Unsupported: Verilog 1995 gate primitive: tranif0 
+  t regress-vlg_rise_fall_delay1_iv  # udpmisc,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/rise_fall_delay1.v:52:22: Unsupported tristate construct: ARG
+  t regress-vlg_rise_fall_delay2_iv  # udpmisc,%Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/rise_fall_delay2.v:52:22: Unsupported tristate construct: ARG
+  t regress-vlg_rise_fall_delay3_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/rise_fall_delay3.v:11:25: Unsupported: Verilog 1995 gate primitive: tranif1
+  t regress-vlg_rnpmos2_iv  # gateprim
+  t regress-vlg_rnpmos_iv  # gateprim
+  t regress-vlg_rtran_iv  # gateprim
+  t regress-vlg_rtranif0_iv  # gateprim
+  t regress-vlg_rtranif1_iv  # gateprim
+  t regress-vlg_switch_primitives_iv  # gateprim
+  t regress-vlg_test_mos_strength_reduction_iv  # gateprim
+  t regress-vlg_test_nmos_iv  # gateprim
+  t regress-vlg_test_pmos_iv  # gateprim
+  t regress-vlg_test_rnmos_iv  # gateprim
+  t regress-vlg_test_rpmos_iv  # gateprim
+  t regress-vlg_tran_iv  # gateprim
+  t regress-vlg_tranif0_iv  # gateprim
+  t regress-vlg_tranif1_iv  # gateprim
+  t regress-vlg_trankeeper_iv  # gateprim
+  t regress-vlg_verify_two_var_delays_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/verify_two_var_delays.v:10:24: Unsupported tristate construct (not in propagation graph): BUFIF1
+  t utd-sv_primitives  # %Error-UNSUPPORTED: third_party/tests/utd-sv/primitives.v:18:16: Unsupported: Verilog 1995 gate primitive: tranif0
+
+#== Timing in DPI
+  t uvm_c_stimulus_bl_example  # %Error-UNSUPPORTED: third_party/tests/uvm-examples/uvm_c_stimulus_bl_example/./c_stimulus_pkg/isr_pkg.sv:81:12: Unsupported: Timing controls inside DPI-exported tasks
+
+#== conversion between arrays (iverilog)
+  t regress-sv_sv_darray_function_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_darray_function.v:59:9: Unsupported: static cast to 'logic[23:0]' from 'logic[7:0][]'
+
+#== recursive interface (#7813) (tnoc) - bug7813_recurse_interface_tnoc
+  t TNoC  # %Error: Internal Error: sv-tests/third_party/cores/tnoc/rtl/bcm/tbcm_onehot.sv:1:11: ../V3SymTable.h:133: Inserting two symbols with same name: tbcm_onehot__Vrcm
+
+######################################################################
+######################################################################
+#======= SHOULD FAIL
+
+#== Should fail: lint multiassign, mix procedural/continuous (sv-test-suite)  TODO
+  t variable_mixed_assignments  # designed to fail but didn't,sv-tests/tests/chapter-6/6.5--variable_mixed_assignments.sv,:should_fail_because: mixing procedural and continuous assignments is illegal
+  t variable_multiple_assignments  # designed to fail but didn't,sv-tests/tests/chapter-6/6.5--variable_multiple_assignments.sv,:should_fail_because: it shall be an error to have multiple continuous assignments
+    # A net can be written by one or more continuous assignments, by primitive/module ports. A net cannot be procedurally assigned.
+    # See 6.5 about what's an continuous assignment with outputs
+    # Must track per longest prefix of a variable per 11.5.3 (maybe similar to complex undriven/unused data type cases)
+
+#== Should fail: import wildcard (iverilog) sv/importstar_bad
+  t regress-sv_sv_wildcard_import5_iv  # designed to fail but didn't, (import declares 'word')  import pkg2::*;  (import declares 'word')  error only if it is later used
+
+#== Should fail: export sv/export_fail3_AIredo
+  t regress-sv_sv_export_fail3_iv  # Check that an identifier importable through a wildcard import is not exported through a wildcard export if the identifier has not been referenced in package.
+
+#== Should fail; class superclass type declaration conflict (sv-test-suite)  sv/lint_inherit_types  t_1.v
+  t parameter_type_conflict_unresolved  # designed to fail but didn't, sv-tests/tests/chapter-8/8.26.6.2--parameter_type_conflict_unresolved.sv:should_fail_because: superclass type declaration conflicts must be resolved in subclass
+#== Should fail; class method name conflict (sv-test-suite) (TODO)  sv/lint_inherit_types  t_0.v
+  t name_conflict_unresolved  # designed to fail but didn't,see sv/lint_inherit_types,sv-tests/tests/chapter-8/8.26.6.1--name_conflict_unresolved.sv:should_fail_because: unresolved interface class method name conflict
+
+#== Should fail: data type misc checking (iverilog)
+  t regress-vlg_pr2848986_iv  # designed to fail but didn't:Error-[ICTTFC] Incompatible complex type usage: 026: tsk(evt);
+  t regress-vlg_check_constant_11_iv  # designed to fail but didn't: Illegal structural left hand side: 009: assign Array[N][0]   = In[0];
+  t regress-vlg_check_constant_16_iv  # designed to fail but didn't: Illegal structural left hand side: 010: assign Array[N][7:1] = In[7:1];
+  t regress-sv_br_gh265_iv  # designed to fail but didn't,sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh265.v,./ivltests/br_gh265.v:8: error: The expression '(8'd1)<<('sd4)' cannot be implicitly cast to the target type.
+  t regress-sv_sv_array_cassign_fail10_iv  # element types are not compatible in array assignment
+  t regress-sv_sv_array_cassign_fail11_iv  # element types are not compatible in array assignment (same-size-different-enums)
+  t regress-sv_sv_darray_assign_fail5_iv  # dyn assign real to int (also fails other simulators)
+  t regress-sv_sv_darray_assign_fail6_iv  # dyn assign real to int (also fails other simulators)
+  t regress-sv_sv_queue_assign_fail5_iv  # queue assign real to int (also fails other simulators)
+  t regress-sv_sv_queue_assign_fail6_iv  # queue assign real to int (also fails other simulators)
+
+#== Should fail: automatic var issues (iverilog)  sv/local (AIrun)
+  t regress-vlg_automatic_error3_iv  # designed to fail but didn't:Automatic variable may not be used in non-procedural context: global <= @(local) 0;
+
+######################################################################
+#= RECENT ISSUES
+
+#=== Fix table should not contain X/Z (#9001 fallout) (#9159)
+  t regress-vlg_pr2202846b_iv  # %Error: Internal Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2202846b.v:5:11: ../V3Table.cpp:319: Table should not contain X/Z
+  t regress-vlg_pr2202846c_iv  # %Error: Internal Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/pr2202846c.v:9:11: ../V3Table.cpp:319: Table should not contain X/Z
+
+######################################################################
+#= NEED DEBUG/CLASSIFICATION
+
+#=== Timeout
+  t uvm_register_spi_bl_tb  # Timeout: > 360s
+  t uvm_tb_build_bl_tb  # Timeout: > 360s
+
+#=== ?
+  t uvm_tb_build_ss_tb  # %Error: third_party/tests/uvm-examples/uvm_tb_build_ss_tb/sub_system_tbs/pss_tb/tb/apb_prober.sv:36:8: Can't find definition of scope/variable: 'APB'
+
+#=== ?
+  t regress-sv_br_gh1112c_iv  #
+
+#=== ?
+  t cva6_tb_cv64a6_imafdc_sv39  # %Error: new fail (timeout after 360.085825):
+
+#=== ?
+  t veer-el2  # %Error: third_party/cores/veer-el2/design/el2_mubi_pkg.sv:41:3: Define or directive not defined: '`ASSERT_STATIC_IN_PACKAGE'
+
+#=== ?
+  t assert0_test_uvm  # %Error-UNSUPPORTED: sv-tests/tests/chapter-16/16.2--assert0-uvm.sv:61:13: Unsupported: Observed deferred immediate assertion in a task or function.
+
+#=== ?
+  t uvm_generation_seq_persistence
+
+######################################################################
+#== NOTE Failures when compiler warnings on
+# t regress-vlg_comp1001_iv  # error: comparison of constant ‘33’ with boolean expression is always true [-Werror=bool-compare]
+######################################################################
+# Local Variables:
+# compile-command: "make svgen"
+# End:

@@ -2,7 +2,9 @@ obj_*
 *.swp
 .gdb_history
 *private*
+sv-tests
 t/__pycache__
+t/t_svgen_*
 t/t_uvmgen_*
 uvm-core
 uvm-tests

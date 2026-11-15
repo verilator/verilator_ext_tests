@@ -74,5 +74,5 @@
 
 ######################################################################
 # Local Variables:
-# compile-command: "./uvm_results WPS.run_tests.log"
+# compile-command: "make uvmgen"
 # End:
