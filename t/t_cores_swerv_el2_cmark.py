@@ -32,7 +32,7 @@ test.run(
         "make -j4 -C " + test.obj_dir + " -f " + os.environ["RV_ROOT"] +
         "/tools/Makefile",
         "VERILATOR='" + os.environ["VERILATOR"] +
-        " --debug-check -Wno-IMPLICITSTATIC " +
+        " --debug-check -Wno-IMPLICITSTATIC -Wno-USEBEFOREDECL " +
         ' '.join(test.driver_verilator_flags),
         "'",
         # Because Cores-SweRV-EH2/tools/Makefile has -std=c++11 which is too old
