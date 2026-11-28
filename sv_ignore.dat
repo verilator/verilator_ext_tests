@@ -22,11 +22,11 @@
 # FOREVER IGNORE
 
 #==== IGNORE alias (hdl)
-  t hdlconvertor_std2017_p252  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p252.sv:2:1: Unsupported: alias statements 
+  t hdlconvertor_std2017_p252  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p252.sv:2:1: Unsupported: alias statements 
 
 #==== IGNORE Complex ports #(2844) (iverilog)
   t hdlconvertor_std2017_p703  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p703.sv:2:8: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
-  t hdlconvertor_std2017_p705  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p705.sv:23:38: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
+  t hdlconvertor_std2017_p705  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p705.sv:23:38: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
   t regress-vlg_br_gh1178b_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/br_gh1178b.v:1:45: Duplicate declaration of port: 'w':     1 | module net_connect #(parameter WIDTH=1) (w, w);
   t regress-vlg_contrib82_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/contrib8.2.v:45:10: Unsupported: complex ports (IEEE 1800-2017 23.2.2.1/2)
   t regress-vlg_inout_iv  # %Error: sv-tests/third_party/tools/icarus/ivtest/ivltests/inout.v:21:13: Duplicate declaration of port: 'a'
@@ -40,7 +40,7 @@
 
 #=== IGNORE module in module (iverilog)
   t hdlconvertor_std2017_p454  # sequence,sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p454.sv:46:16: Unsupported: program decls within module decls
-  t hdlconvertor_std2017_p719  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p719.sv:19:1: Unsupported: module decls within module decls 
+  t hdlconvertor_std2017_p719  # misc_errors_other,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p719.sv:19:1: Unsupported: module decls within module decls 
   t regress-sv_sv_timeunit_prec3b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_timeunit_prec3b.v:14:3: Unsupported: module decls within module decls 
   t regress-sv_sv_timeunit_prec4b_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/sv_timeunit_prec4b.v:13:3: Unsupported: module decls within module decls
   t regress-sv_program3_iv  # %Error-UNSUPPORTED: sv-tests/third_party/tools/icarus/ivtest/ivltests/program3.v:10:13: Unsupported: program decls within module decls 
@@ -70,7 +70,7 @@
 
 #=== IGNORE interconnect (sv-test-suite)
   t interconnect  # %Error-UNSUPPORTED: sv-tests/tests/chapter-6/6.6.8--interconnect.sv:16:2: Unsupported: interconnect
-  t hdlconvertor_std2017_p718  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p718.sv:2:1: Unsupported: interconnect
+  t hdlconvertor_std2017_p718  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p718.sv:2:1: Unsupported: interconnect
 
 #=== IGNORE tagged (sv-test-suite) - VCS needs limited customer lca flag then crashes, Questa works, other two give unsupported
   t basic-tagged-packed-union   # svtest chapter-7/unions/tagged/packed.sv
@@ -91,7 +91,7 @@
   t regress-vlg_par_mismatch_iv  # runtime failed,specify should fail,It is an error to use a parallel connection here since the input
 
 #=== IGNORE fork extern forkjoin (hdl) allows calling interface instance function 25.7.4, nasty stuff
-  t hdlconvertor_std2017_p765  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p765.sv:8:1: Unsupported: extern forkjoin
+  t hdlconvertor_std2017_p765  # passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p765.sv:8:1: Unsupported: extern forkjoin
 
 ######################################################################
 # Local Variables:

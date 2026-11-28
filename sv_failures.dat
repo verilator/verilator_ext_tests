@@ -19,15 +19,18 @@
 ######################################################################
 
 ######################################################################
-# SUBMITTED UPSTREAM
-
-#== FIXED https://github.com/chipsalliance/sv-tests/pull/9409
-  t hdlconvertor_std2017_p774  # %Error-ENUMVALUE: third_party/tests/hdlconvertor/tests/sv_test/std2017/p774.sv:18:16: Implicit conversion to enum
-  t hdlconvertor_std2017_p347  # No other simulators take this, many misc errors
+# SUBMITTED AND TO SUBMIT UPSTREAM
 
 #== FIXED
-  t regress-sv_param_string_compare_err_iv
-  t regress-sv_string_compare_err_iv
+#  t regress-sv_param_string_compare_err_iv
+#  t regress-sv_string_compare_err_iv
+
+#== BAD TESTS
+  t cva6_cv32a6_imac_sv32  # %Error: sv-tests/third_party/cores/ariane/core/cache_subsystem/cva6_hpdcache_subsystem.sv:242:3: Define or directive not defined: '`HPDCACHE_TYPEDEF_MEM_ATTR_T'
+  t cva6_cv64a6_imafdc_sv39  # %Error: sv-tests/third_party/cores/ariane/core/cache_subsystem/cva6_hpdcache_subsystem.sv:242:3: Define or directive not defined: '`HPDCACHE_TYPEDEF_MEM_ATTR_T'
+  t cva6_cv64a6_imafdc_sv39_hpdcache  # %Error: sv-tests/third_party/cores/ariane/core/cache_subsystem/cva6_hpdcache_subsystem.sv:242:3: Define or directive not defined: '`HPDCACHE_TYPEDEF_MEM_ATTR_T'
+  t cva6_cv64a6_imafdch_sv39  # %Error: sv-tests/third_party/cores/ariane/core/cache_subsystem/cva6_hpdcache_subsystem.sv:242:3: Define or directive not defined: '`HPDCACHE_TYPEDEF_MEM_ATTR_T'
+  t cva6_tb_cv64a6_imafdc_sv39 # Define or directive not defined: '`HPDCACHE_TYPEDEF_MEM_ATTR_T'
 
 ######################################################################
 # THINGS TO FIX
@@ -41,8 +44,6 @@
   t expect_test_uvm  # uvm,%Error-UNSUPPORTED: %Error-UNSUPPORTED: sv-tests/tests/chapter-16/16.17--expect-uvm.sv:112:9: Unsupported: expect
 
 #== checker (hdl) attic/inferred_clocking
-  t hdlconvertor_std2017_p488  # others_unsupported_or_error,@event control
-  t hdlconvertor_std2017_p489  # others_assert_fail,@event control
   t hdlconvertor_std2017_p490  # others_unsupported_or_error,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p490.sv:3:39: Unsupported: checker port variable default value (then will get throughout unsupported)
   t hdlconvertor_std2017_p469  # port complex,passes_others,%Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p469.sv:11:38: Unsupported: IEEE 1800-2005 reserved word not implemented: '$inferred_clock'; other event issues if fix this
 
@@ -232,6 +233,9 @@
 #== recursive interface (#7813) (tnoc) - bug7813_recurse_interface_tnoc
   t TNoC  # %Error: Internal Error: sv-tests/third_party/cores/tnoc/rtl/bcm/tbcm_onehot.sv:1:11: ../V3SymTable.h:133: Inserting two symbols with same name: tbcm_onehot__Vrcm
 
+#== $sscanf from non-constant format (#9237)
+  t regress-sv_sscanf_string_fmt_iv  # sv-tests/third_party/tools/icarus/ivtest/ivltests/sscanf_string_fmt.v:21:25: syntax error, unexpected IDENTIFIER, expecting STRING
+
 ######################################################################
 ######################################################################
 #======= SHOULD FAIL
@@ -267,7 +271,7 @@
   t regress-sv_sv_queue_assign_fail6_iv  # queue assign real to int (also fails other simulators)
 
 #== Should fail: automatic var issues (iverilog)  sv/local (AIrun)
-  t regress-vlg_automatic_error3_iv  # designed to fail but didn't:Automatic variable may not be used in non-procedural context: global <= @(local) 0;
+#  t regress-vlg_automatic_error3_iv  # designed to fail but didn't:Automatic variable may not be used in non-procedural context: global <= @(local) 0;
 
 ######################################################################
 #= RECENT ISSUES
@@ -288,9 +292,6 @@
 
 #=== ?
   t regress-sv_br_gh1112c_iv  #
-
-#=== ?
-  t cva6_tb_cv64a6_imafdc_sv39  # %Error: new fail (timeout after 360.085825):
 
 #=== ?
   t veer-el2  # %Error: third_party/cores/veer-el2/design/el2_mubi_pkg.sv:41:3: Define or directive not defined: '`ASSERT_STATIC_IN_PACKAGE'

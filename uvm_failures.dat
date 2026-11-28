@@ -34,12 +34,6 @@
     # Prints UVM TEST PASSED first.
     # Adding $finish to end of initial block makes it pass. Same issue.
 
-#==== (#8332) Fix process kill continuing the processx ====
-
-  t tests/20sequences/90Mantis/3129_seq_kill
-    #.... **FAIL** UVM_FATAL stop_started_seq_sv_side.sv(176) @ 1010: uvm_test_top.sequencer0@@root_seq.sps [KILLFAIL] Kill failed on short_packet_seq, i>51
-    # wsnyder branch uvm/kill_failed
-
 #==== (#7688) Fix data propagation through virtual interface with clocking ====
 
   t tests/70regs/80examples/10oc_ethernet
