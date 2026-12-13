@@ -149,16 +149,12 @@
 
 #== sequence (#4425) (sv-test-suite)
     # '@' syntax error probably due to sexpr's 'UNSUP clocking_event'  (posted github example how to fix)
-  t sva_sva_value_change_sim  # @event control,sv-tests/third_party/tools/yosys/tests/sva/sva_value_change_changed.sv:15:15: Unexpected 'not' in sequence expression context
-  t sequence_and_op_test_uvm  # sequence+uvm:
-  t sequence_intersect_op_test_uvm  # https://chipsalliance.github.io/sv-tests-results/?v=verilator+uvm-assertions+sequence_intersect_op_test_uvm, # %Error: tests/chapter-16/16.7--sequence-intersect-uvm.sv:123:4: Duplicate declaration of CELLINLINE 'unnamedblk1': 'unnamedblk1'
   t sequence_local_var_test  # sequence,%Error: sv-tests/tests/chapter-16/16.10--sequence-local-var.sv:65:9: syntax error, unexpected '@', expecting IDENTIFIER-for-type
   t sequence_local_var_test_uvm  # sequence+uvm
   t sequence_multiclock_test_uvm  # sequence+uvm
   t sequence_nonconsecutive_repetition_test  # sequence,passes-others
   t sequence_range_and_op_test_uvm  # sequence+uvm,passes-others
   t sequence_subroutine_test_uvm  # sequence+uvm
-  t sequence_test_uvm  # %Error: tests/chapter-16/16.7--sequence-intersect-uvm.sv:123:4: Duplicate declaration of CELLINLINE 'unnamedblk1': 'unnamedblk1'
   t sequence_throughout_op_test_uvm  # sequence+uvm,passes-others
 
 #== primitive strengths on [SEL] pins (iverilog) passes verilator if remove strengths   sv/pin_strength
@@ -233,9 +229,6 @@
 #== recursive interface (#7813) (tnoc) - bug7813_recurse_interface_tnoc
   t TNoC  # %Error: Internal Error: sv-tests/third_party/cores/tnoc/rtl/bcm/tbcm_onehot.sv:1:11: ../V3SymTable.h:133: Inserting two symbols with same name: tbcm_onehot__Vrcm
 
-#== $sscanf from non-constant format (#9237)
-  t regress-sv_sscanf_string_fmt_iv  # sv-tests/third_party/tools/icarus/ivtest/ivltests/sscanf_string_fmt.v:21:25: syntax error, unexpected IDENTIFIER, expecting STRING
-
 ######################################################################
 ######################################################################
 #======= SHOULD FAIL
@@ -273,6 +266,9 @@
 #== Should fail: automatic var issues (iverilog)  sv/local (AIrun)
 #  t regress-vlg_automatic_error3_iv  # designed to fail but didn't:Automatic variable may not be used in non-procedural context: global <= @(local) 0;
 
+#== Assertion control
+  t hdlconvertor_std2017_p612  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p612.sv:71:7: Unsupported: scoped assertion control
+
 ######################################################################
 #= RECENT ISSUES
 
@@ -300,7 +296,7 @@
   t assert0_test_uvm  # %Error-UNSUPPORTED: sv-tests/tests/chapter-16/16.2--assert0-uvm.sv:61:13: Unsupported: Observed deferred immediate assertion in a task or function.
 
 #=== ?
-  t uvm_generation_seq_persistence
+#  t uvm_generation_seq_persistence
 
 ######################################################################
 #== NOTE Failures when compiler warnings on

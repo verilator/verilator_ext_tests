@@ -18,6 +18,14 @@
 #
 ######################################################################
 
+#==== (#9520) Fix program initial blocks completing not finishing simulation ====
+
+  t tests/70regs/30bkdr/30sparse
+    # **FAIL** (runtime error) tests/70regs/30bkdr/30sparse/sim.log   %Error: Alarm signal received, '--debug-runtime-timeout 10' exceeded;
+    # Prints UVM TEST PASSED first.
+    # Adding $finish to end of initial block makes it pass. Same issue.
+    # uvm/70regs_30bkdr_30sparse
+
 #==== (#8335) Fix disable fork to fire event ====
 
   t tests/35objections/91heartbeat/05negative/01illegal_event
@@ -27,25 +35,6 @@
     # however porting to uvm 2020 get error before and after this change so likely not relevant
     # wsnyder branch bug8335_uvm_heartbeat
   
-#==== (#8334) Fix process kill() to also kill children ====
-
-  t tests/70regs/30bkdr/30sparse
-    # **FAIL** (runtime error) tests/70regs/30bkdr/30sparse/sim.log   %Error: Alarm signal received, '--debug-runtime-timeout 10' exceeded;
-    # Prints UVM TEST PASSED first.
-    # Adding $finish to end of initial block makes it pass. Same issue.
-
-#==== (#7688) Fix data propagation through virtual interface with clocking ====
-
-  t tests/70regs/80examples/10oc_ethernet
-    # UVM_ERROR src/reg/uvm_reg.svh(2811) @ 210: reporter [RegModel] Register "model.MODER" value read from DUT (0x0000000000000000) does not match mirrored value (0x000000000000a000) (valid bit mask = 0x000000000001f7ff)
-
-  t tests/70regs/80examples/02integration/10direct_expl
-    # tests/examples/simple/registers/integration/10direct/sim.log UVM_ERROR src/reg/uvm_reg.svh(2811) @ 210: reporter [RegModel] Register "regmodel.ID" value read from DUT (0x0000000000000000) does not match mirrored value (0x0000000001765a03) (valid bit mask = 0x0000000003ffffff)
-  t tests/70regs/80examples/02integration/10direct_impl
-  t tests/70regs/80examples/02integration/20layered_expl
-  t tests/70regs/80examples/02integration/20layered_impl
-    # wsnyder branch bug7688_uvm_clocked_ifc
-
 #==== (#7213) Fix code executing after $finish ====
 
   t tests/01report/99compat/7448
@@ -66,6 +55,16 @@
   t tests/03data/90Mantis/4621
     # **FAIL** assert(y== "10xz10zx10xz10zx")
 
+######################################################################
+# NOTES
+#
+#  t tests/70regs/80examples/02integration/10direct_expl
+#  t tests/70regs/80examples/02integration/10direct_impl
+#  t tests/70regs/80examples/02integration/20layered_expl
+#  t tests/70regs/80examples/02integration/20layered_impl
+#  t tests/70regs/80examples/10oc_ethernet
+#    # These pass with a test.vlt file not yet upstreamed to uvm-tests
+#
 ######################################################################
 # Local Variables:
 # compile-command: "make uvmgen"

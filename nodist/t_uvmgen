@@ -13,7 +13,20 @@ from pprint import pprint, pformat
 #######################################################################
 
 Tests_Verilator_Flags = {
-    'tests/99compat/7520_compat_packer': '-CFLAGS -Wno-overloaded-virtual',
+    'tests/99compat/7520_compat_packer':
+    '-CFLAGS -Wno-overloaded-virtual',
+    #
+    'tests/70regs/80examples/02integration/10direct_expl':
+    '--debug-runtime-timeout 180',
+    #
+    'tests/70regs/80examples/02integration/10direct_impl':
+    '--debug-runtime-timeout 180',
+    #
+    'tests/70regs/80examples/02integration/20layered_expl':
+    '--debug-runtime-timeout 180',
+    #
+    'tests/70regs/80examples/02integration/20layered_impl':
+    '--debug-runtime-timeout 180',
 }
 Tests_Run_Flags = {}
 

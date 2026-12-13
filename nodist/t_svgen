@@ -185,8 +185,10 @@ class Analysis:
                  "os.environ['VERILATOR_ROOT'] + '/bin/verilator')\n")
         fh.write(
             "test.setenv('VERILATOR_TEST_FLAGS', " +
-            "'-CFLAGS -O0 --quiet-build --debug-runtime-timeout 30 --dump-inputs " + fl +
-            " ' + test.build_jobs_groups + ' ' + ' '.join(test.driver_verilator_flags))\n")
+            "'-CFLAGS -O0 --quiet-build --debug-runtime-timeout 30 --dump-inputs "
+            + fl +
+            " ' + test.build_jobs_groups + ' ' + ' '.join(test.driver_verilator_flags))\n"
+        )
         fh.write("test.setenv('OBJCACHE', 'nice ccache')\n")
         # run_tests does an abspath on the -u argument
         fh.write("test.run(cmd=['ulimit -m 16000000',\n")
@@ -207,9 +209,12 @@ class Analysis:
         fh.write("\n")
 
         if unsup:
-            fh.write("test.file_grep(test.run_log_filename, r'WARNING +\\| FAIL:') \n")
+            fh.write(
+                "test.file_grep(test.run_log_filename, r'WARNING +\\| FAIL:') \n"
+            )
         else:
-            fh.write("test.file_grep(test.run_log_filename, r'INFO +\\| PASS:') \n")
+            fh.write(
+                "test.file_grep(test.run_log_filename, r'INFO +\\| PASS:') \n")
 
         fh.write("test.passes()\n")
 

@@ -62,7 +62,6 @@
 
 #=== IGNORE $coverage control (sv-test-suite) (t_cover_sys_unsup.v)
   t coverage_routines  # %Error-UNSUPPORTED: sv-tests/tests/chapter-20/20.14--coverage.sv:28:13: Unsupported: IEEE 1800-2005 reserved word not implemented: '$coverage_control'
-  t hdlconvertor_std2017_p612  # %Error-UNSUPPORTED: sv-tests/third_party/tests/hdlconvertor/tests/sv_test/std2017/p612.sv:49:3: Unsupported: assert control assertion_type
 
 #=== IGNORE warn on sensitive enum compatibility (iverilog)
   t regress-sv_enum_compatibility_fail1_iv  # Others mixed results;  sv-tests/third_party/tools/icarus/ivtest/ivltests/enum_compatibility_fail1.v Check that enums declared within a module are not compatible between different instances of a module
