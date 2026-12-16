@@ -18,37 +18,10 @@
 #
 ######################################################################
 
-#==== (#9520) Fix program initial blocks completing not finishing simulation ====
-
-  t tests/70regs/30bkdr/30sparse
-    # **FAIL** (runtime error) tests/70regs/30bkdr/30sparse/sim.log   %Error: Alarm signal received, '--debug-runtime-timeout 10' exceeded;
-    # Prints UVM TEST PASSED first.
-    # Adding $finish to end of initial block makes it pass. Same issue.
-    # uvm/70regs_30bkdr_30sparse
-
-#==== (#8335) Fix disable fork to fire event ====
-
-  t tests/35objections/91heartbeat/05negative/01illegal_event
-    # UVM_FATAL @ 180: uvm_test_top.env [HBFAIL] Did not recieve an update of myobj for component uvm_test_top.env.agent.mc1 since last event trigger at time 120 : last update time was 180
-    # Used to pass until 9588e67ca9a65fcd2ffb69d123233c8028286293 is the first bad commit
-    # V3Timing: pre-clear destructive event state before dynamic waits (#7340)
-    # however porting to uvm 2020 get error before and after this change so likely not relevant
-    # wsnyder branch bug8335_uvm_heartbeat
-  
-#==== (#7213) Fix code executing after $finish ====
-
-  t tests/01report/99compat/7448
-    # **FAIL** $finish called inside the function die(), but caller keep going
-
-  t tests/20sequences/07start_item_seq
-    # **FAIL** %Error: src/seq/uvm_sequencer_param_base.svh:325: Null pointer dereferenced
-    # - t/t_0.v:1029: Verilog $finish
-    # %Error: t/t_0.v:22585: Null pointer dereferenced
-    # The above is because the $finish doesn't stop executing the very next statement
-    # wsnyder branch bug7213_finish
+#==== (#9621) vpi_put_value does not persist on combo assign ===
 
   t tests/70regs/30bkdr/01hdl
-    #  %Error: Alarm signal received, '--debug-runtime-timeout 10' exceeded
+    #  UVM_ERROR @ 50: reporter [dut.w] (line 121): READ - read back got 'h6c instead of 'h3c
 
 #==== (#3645) X/Z support ====
 
